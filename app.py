@@ -52,7 +52,8 @@ def get_live_cv_context():
 # ==========================================
 # 🔑 GLOBAL STATE & CONFIGURATION
 # ==========================================
-GEMINI_API_KEY = "AQ.Ab8RN6J94-BUU5Q8uv7qq9zvZLtJNFy3MecxUxpCqThp7okXJQ"
+# Dynamically pulls your newly generated key from the terminal session configuration space
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
 AUDIO_DEVICE_INDEX = 1  
 LOG_FILE_PATH = "interview_log.txt"
 
@@ -185,7 +186,7 @@ class InterviewEngine:
                     with state_lock:
                         last_heard_text = transcript.strip()
                     print(f"\n📢 [HEARD DIRECT REGISTERED]: {last_heard_text}")
-                    print("👉 [ACTION]: Press 'Ctrl+Shift+Enter' to process audio or 'Ctrl+Shift+M' to analyze screen.")
+                    print("👉 [ACTION]: Press 'Ctrl+Alt+A' to process audio or 'Ctrl+Alt+V' to analyze screen.")
             except Exception:
                 pass
             time.sleep(0.2)
@@ -209,14 +210,16 @@ def windows_native_hotkey_listener(engine):
     HOTKEY_SCANNER_ID = 101
     HOTKEY_AUDIO_ID = 102
     
-    if not user32.RegisterHotKey(None, HOTKEY_SCANNER_ID, 0x0006, 0x4D): # Ctrl+Shift+M
+    # MOD_CONTROL (0x0002) + MOD_ALT (0x0001) = 0x0003
+    # 0x56 = V key, 0x41 = A key
+    if not user32.RegisterHotKey(None, HOTKEY_SCANNER_ID, 0x0003, 0x56): # Ctrl+Alt+V
         print("❌ Failed to bind Visual Vision shortcut.")
         
-    if not user32.RegisterHotKey(None, HOTKEY_AUDIO_ID, 0x0006, 0x0D): # Ctrl+Shift+Enter
+    if not user32.RegisterHotKey(None, HOTKEY_AUDIO_ID, 0x0003, 0x41): # Ctrl+Alt+A
         print("❌ Failed to bind Audio Generation shortcut.")
 
-    print("   ↳ 📷 Visual Vision Scanner active -> [ Ctrl + Shift + M ]")
-    print("   ↳ 🎙️ Process Heard Audio text active -> [ Ctrl + Shift + Enter ]")
+    print("   ↳ 📷 Visual Vision Scanner active -> [ Ctrl + Alt + V ]")
+    print("   ↳ 🎙️ Process Heard Audio text active -> [ Ctrl + Alt + A ]")
     print("=" * 65)
 
     try:
